@@ -1,8 +1,8 @@
-# String Trie Benchmarks: JudySL, HOT, QP, Ref, and Adaptive
+# String Trie Benchmarks: JudySL, HOT, QP, L2-Ref, and L2-Adaptive
 
 This repository contains the benchmark harness, plotting scripts, raw measurements, and charts for my comparison of in-memory string-to-pointer trie implementations. 
 
-*Full write-up on WordPress: [Link to your WordPress post]*
+*Full write-up on WordPress: [String Associative Tables, V](https://dsxxi.home.blog/2026/12/29/string-associative-tables-v/)*
 
 ---
 
@@ -27,7 +27,7 @@ This is standard practice across string-index benchmarks, though it's worth noti
 
 ## The Contenders
 
-For this benchmark, I tested five implementations spanning classic word-mapped tries, SIMD-accelerated compound nodes, and compact popcount trees: **JudySL**, **HOT**, **QP**, **Ref**, and **Adaptive**.
+For this benchmark, I tested five implementations spanning classic word-mapped tries, SIMD-accelerated compound nodes, and compact popcount trees: **JudySL**, **HOT**, **QP**, **L2-Ref**, and **L2-Adaptive**.
 
 ### JudySL (Key-Recording)
 Created by Doug Baskins at HP, JudySL has been around for decades and serves as the de facto reference point for adaptive, cache-conscious trie layouts. Interestingly, it is somewhat of an accidental string index: Baskins built it by layering string handling on top of **JudyL**, his word-to-word associative array, breaking strings into machine-word chunks and chaining JudyL nodes. Because it wasn't architected from the ground up around variable-length strings, that word-aligned layering imposes structural trade-offs—even though its internal compression (linear, bitmap, and uncompressed nodes) remains remarkably space-efficient.
@@ -42,11 +42,11 @@ For this test, I used **Tony Finch's `fn` variant**—the specific implementatio
 
 *(Note: Both **HOT** and **QP** are blind tries—neither stores the full key inside the tree itself, so external key storage is accounted for in their insert and memory numbers.)*
 
-### Ref (Key-Recording)
-`Ref` is a clean, textbook radix trie implementation that serves as our straightforward baseline. It stores key strings internally, performs prefix stripping and path compression, packs short suffixes directly in place of child pointers, and organizes internal nodes as sorted arrays to keep memory overhead predictable and compact.
+### L2-Ref (Key-Recording)
+`L2-Ref` is a clean, textbook radix trie implementation that serves as our straightforward baseline. It stores key strings internally, performs prefix stripping and path compression, packs short suffixes directly in place of child pointers, and organizes internal nodes as sorted arrays to keep memory overhead predictable and compact.
 
-### Adaptive (Key-Recording)
-`Adaptive` is closest in spirit to JudySL: it stores keys internally, strips shared prefixes, and dynamically switches between multiple internal node representations depending on node density to balance traversal speed against memory footprint. Unlike JudySL, however, it was designed from the ground up specifically as a string index rather than layered over a word-to-word integer map.
+### L2-Adaptive (Key-Recording)
+`L2-Adaptive` is closest in spirit to JudySL: it stores keys internally, strips shared prefixes, and dynamically switches between multiple internal node representations depending on node density to balance traversal speed against memory footprint. Unlike JudySL, however, it was designed from the ground up specifically as a string index rather than layered over a word-to-word integer map.
 
 ---
 
@@ -56,4 +56,4 @@ Most widely available trie implementations come with a list of constraints that�
 
 More fundamentally, nearly every trie library assumes keys are C-style, human-readable strings: null-terminated and free of embedded zero (`\0`) bytes. Reserving a byte value as an end-of-key **sentinel** (the classic `$` terminator in trie literature) dramatically simplifies node layout and leaf detection. Without a dedicated sentinel byte, supporting arbitrary binary keys with embedded nulls either makes the node representation substantially more complex or introduces extra length checks that hurt traversal speed.
 
-In this benchmark, **only `Adaptive` supports arbitrary binary keys** (explicit length, allowing embedded null bytes); the remaining four implementations operate strictly on null-terminated strings.
+In this benchmark, **only `L2-Adaptive` supports arbitrary binary keys** (explicit length, allowing embedded null bytes); the remaining four implementations operate strictly on null-terminated strings.
