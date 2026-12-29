@@ -128,3 +128,9 @@ Lower numbers are better across all metrics.
 
 ---
 
+## Notes
+
+**HOT and QP carry a constant overhead of about 37–40 and 54 bytes per key on all three sets.** The large figures on paths aren't extra overhead. They are the full uncompressed key. The trie structure itself doesn't cost more on paths, but you pay the raw 137 bytes in full, and you don't get the prefix sharing the other structures profit from.
+
+---
+
