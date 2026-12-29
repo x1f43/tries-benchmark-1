@@ -1,5 +1,3 @@
-//#include <debug.h>
-//#include "qp_lib.h"
 #include "Tbl.h"
 #include <stdlib.h>
 #include <string.h>
@@ -23,8 +21,6 @@ int qp_post(void *trie, const char *key, unsigned klen, const void *payload) {
     struct qp_ctx *ctx = (struct qp_ctx *)trie;
     char *owned;
     Tbl *next_root;
-
-//    if (!ctx || !key || !payload) return -1;
 
     /* New key: allocate owned copy */
     owned = (char *)malloc(klen + 1);
