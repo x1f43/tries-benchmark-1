@@ -1,0 +1,39 @@
+# Judy-SL (Blue family)
+Judy-SL_insert  #1D4ED8
+Judy-SL_lookup  #2563EB
+Judy-SL_delete  #3B82F6
+Judy-SL_mem     #0284C7
+Judy-SL_xyz     #60A5FA
+Judy-SL_xyz2    #1E40AF
+
+# HOT (Red / Vermilion family)
+HOT_insert      #B91C1C
+HOT_lookup      #DC2626
+HOT_delete      #EF4444
+HOT_mem         #EA580C
+HOT_xyz         #F87171
+HOT_xyz2        #991B1B
+
+# L2-Adaptive (Green / Teal family)
+L2-Adaptive_insert      #047857
+L2-Adaptive_lookup      #059669
+L2-Adaptive_delete      #10B981
+L2-Adaptive_mem         #0D9488
+L2-Adaptive_xyz         #34D399
+L2-Adaptive_xyz2        #065F46
+
+# L2-Ref (Purple / Plum family)
+L2-Ref_insert    #6D28D9
+L2-Ref_lookup    #7C3AED
+L2-Ref_delete    #8B5CF6
+L2-Ref_mem       #9333EA
+L2-Ref_xyz       #A78BFA
+L2-Ref_xyz2      #5B21B6
+
+# QP (Amber / Ochre family)
+QP_insert   #B45309
+QP_lookup   #D97706
+QP_delete   #F59E0B
+QP_mem      #CA8A04
+QP_xyz      #FBBF24
+QP_xyz2     #92400E
