@@ -1,0 +1,2 @@
+compile hot_lib as:
+time g++ -O3 -std=c++14 -mlzcnt -mbmi -mbmi2 -mavx2 -Ihot/single-threaded/include -Ihot/commons/include -Iidx/content-helpers/include hot_lib.cc -c -o hot_lib.o
