@@ -128,5 +128,3 @@ Lower numbers are better across all metrics.
 
 ---
 
-## Closing Notes
-
