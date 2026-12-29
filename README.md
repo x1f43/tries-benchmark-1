@@ -57,3 +57,76 @@ Most widely available trie implementations come with a list of constraints that�
 More fundamentally, nearly every trie library assumes keys are C-style, human-readable strings: null-terminated and free of embedded zero (`\0`) bytes. Reserving a byte value as an end-of-key **sentinel** (the classic `$` terminator in trie literature) dramatically simplifies node layout and leaf detection. Without a dedicated sentinel byte, supporting arbitrary binary keys with embedded nulls either makes the node representation substantially more complex or introduces extra length checks that hurt traversal speed.
 
 In this benchmark, **only `L2-Adaptive` supports arbitrary binary keys** (explicit length, allowing embedded null bytes); the remaining four implementations operate strictly on null-terminated strings.
+
+---
+
+## Benchmark Setup and Datasets
+
+### Test Environment
+
+* **CPU:** 11th Gen Intel Core i5-1135G7 @ 2.40 GHz (Tiger Lake — 4 cores / 8 threads, 8 MB L3 cache, AVX2 / AVX-512 support)
+* **Compiler:** GCC (`-O3` optimization; single-threaded execution)
+* **Memory Measurement:** Resident Set Size (RSS) sampled via `ps(1)` after loading the full dataset (subtracting baseline process overhead). For blind tries (**HOT** and **QP**), the heap footprint of the externally allocated key strings is included alongside the trie's own allocations.
+
+### Methodology
+
+Each benchmark run measures three metrics across the same sequence of unique keys. For both speed tests (`insert` and `lookup`), each benchmark was executed 3 times and the best result was recorded.
+
+1. **Insert (`µs/op`):** Wall-clock time to insert all keys from an empty state (including external key allocation for blind tries), divided by key count.
+2. **Lookup (`µs/op`):** Wall-clock time to perform positive point lookups across all inserted keys, divided by key count. Special care was taken to shuffle the key order between insertion and lookup. Without shuffling, blind tries (which do not store keys internally) would access external key records sequentially in memory, artificially boosting cache locality and skewing the results. While the same shuffled order was used across all implementations, it has virtually no effect on key-storing tries.
+3. **Memory (`bytes/key`):** Net resident memory footprint divided by key count.
+
+### Datasets
+
+To see how each design handles varying key lengths, prefix densities, and character distributions, I evaluated all five tries across three string collections:
+
+* **`pkd` (Synthetic English-like text):** A corpus of English-like strings generated via *Dissociated Press* (Markov-chain text synthesis) trained on selected works by Philip K. Dick. This produces natural word-boundary patterns and moderate shared prefixes without being tied to a fixed dictionary.
+* **`enw` (English Wikipedia titles):** Real-world article titles from English Wikipedia, characterized by mixed capitalization, punctuation, spaces, and heavy prefix clustering around common prefixes, dates, and naming conventions.
+* **`zcom255` (Filesystem hierarchy):** Deep, slash-delimited directory and file paths with long shared prefixes and skewed branching. Because **HOT** enforces a strict 255-byte key limit, paths exceeding 255 bytes were truncated to fit so all five implementations could run on the exact same input set.
+
+---
+
+## Results
+
+Lower numbers are better across all metrics.
+
+### 1. `pkd` — Dissociated Press English-Like Text
+
+| Trie | Insert (µs/op) | Lookup (µs/op) | Memory (bytes/key) |
+| :--- | ---: | ---: | ---: |
+| **Judy-SL** | 0.5263 | 0.4708 | 44.43 |
+| **HOT** | 0.5949 | 0.3253 | 46.91 |
+| **QP** | 0.7696 | 0.7090 | 64.93 |
+| **L2-Ref** | 0.5132 | 0.6782 | 48.76 |
+| **L2-Adaptive** | 0.3935 | 0.3679 | 21.82 |
+
+![pkd Benchmark Results](plots/pkd_insert_lookup_mem.png)
+
+### 2. `enw` — English Wikipedia Titles
+
+| Trie | Insert (µs/op) | Lookup (µs/op) | Memory (bytes/key) |
+| :--- | ---: | ---: | ---: |
+| **Judy-SL** | 0.7165 | 0.7497 | 51.36 |
+| **HOT** | 0.7474 | 0.4650 | 60.12 |
+| **QP** | 0.9985 | 1.0170 | 73.79 |
+| **L2-Ref** | 0.8442 | 1.1524 | 66.04 |
+| **L2-Adaptive** | 0.5584 | 0.5963 | 32.13 |
+
+![enw Benchmark Results](plots/enw_insert_lookup_mem.png)
+
+### 3. `zcom255` — File Paths (Truncated to ≤ 255 Bytes)
+
+| Trie | Insert (µs/op) | Lookup (µs/op) | Memory (bytes/key) |
+| :--- | ---: | ---: | ---: |
+| **Judy-SL** | 1.1650 | 1.3123 | 58.27 |
+| **HOT** | 0.9309 | 0.7130 | 176.30 |
+| **QP** | 1.4896 | 1.6015 | 192.58 |
+| **L2-Ref** | 1.0417 | 1.4520 | 81.28 |
+| **L2-Adaptive** | 0.7154 | 0.7560 | 36.94 |
+
+![zcom255 Benchmark Results](plots/zcom255_insert_lookup_mem.png)
+
+---
+
+## Closing Notes
+
