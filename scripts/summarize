@@ -1,0 +1,2 @@
+paste ${DATASET}_insert ${DATASET}_lookup ${DATASET}_mem | aime -c 'file f, list l, text s; card z; z = getenv.0(s, "DATASET_SIZE").aton; f.stdin; while (~f.list(l, 0)) { l.rform(atof, 0); for (int k, real x in l) { o_f("/d4/\t", k < 2 ? x * 1e6 / z : x * 1024 / z); } o_newline(); }' > ${DATASET}_numbers
+paste tries ${DATASET}_numbers > ${DATASET}_summary

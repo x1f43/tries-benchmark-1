@@ -1,0 +1,41 @@
+#!/usr/bin/awk -f
+BEGIN {
+    n_b = split(benches, b_arr, " ")
+    cluster_w = 0.75
+    bar_w = cluster_w / n_b
+
+    while ((getline line < "colors") > 0) {
+        if (line ~ /^#/ || line == "") continue
+        split(line, f)
+        gsub(/"/, "", f[2])
+        c[f[1]] = "0x" substr(f[2], 2)
+    }
+    close("colors")
+
+    while ((getline t < "tries") > 0) {
+        if (t == "") continue
+        tries[++n_t] = t
+    }
+    close("tries")
+
+    for (i = 1; i <= n_b; i++) {
+        fname = dataset "_" b_arr[i]
+        for (j = 1; j <= n_t; j++) {
+            getline v < fname
+            val[j, i] = v + 0
+        }
+        close(fname)
+    }
+
+    for (j = 1; j <= n_t; j++) {
+        x_center = j - 1
+        for (i = 1; i <= n_b; i++) {
+            x_pos = x_center - (cluster_w / 2.0) + (i - 0.5) * bar_w
+            is_mem = (b_arr[i] == "mem") ? 1 : 0
+            sval = is_mem ? (val[j, i] * 1024.0 / n_items) : (val[j, i] * 1e6 / n_items)
+            lbl = (i == 1) ? tries[j] : "-"
+            print x_pos, sval, c[tries[j] "_" b_arr[i]], lbl, is_mem, b_arr[i]
+        }
+    }
+}
+

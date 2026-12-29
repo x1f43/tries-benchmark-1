@@ -1,0 +1,1 @@
+paste -d - ${DATASET}_mem_orig zero_mem | xo > ${DATASET}_mem

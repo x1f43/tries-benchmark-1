@@ -1,0 +1,58 @@
+benches = system("echo $BENCHES")
+dataset = system("echo $DATASET")
+n_items = real(system("echo $DATASET_SIZE"))
+file_size = real(system("echo $DATASET_FILESIZE"))
+
+# Dataset stats for the title
+n_millions = n_items / 1e6
+avg_bytes  = (file_size / n_items) - 1.0
+
+benches_slug = system(sprintf("echo '%s' | tr ' ' '_'", benches))
+outfile      = sprintf("%s_%s.png", dataset, benches_slug)
+
+has_mem = (strstrt(" " . benches . " ", " mem ") > 0)
+
+set terminal pngcairo size 800,450 enhanced font "Sans,11"
+set output outfile
+
+set title sprintf("Dataset: %s, %.1fM keys, %.1f bytes/key | Metrics: %s", dataset, n_millions, avg_bytes, benches) font "Sans-Bold,12"
+set ylabel "Latency ({/Symbol m}s/op) - Lower is Better"
+set yrange [0:*]
+set offsets 0.5, 0.5, 0.15, 0
+
+if (has_mem) {
+    set border 11
+    set ytics nomirror
+    set y2label "Memory (bytes/key) - Lower is Better"
+    set y2range [0:*]
+    set y2tics nomirror
+} else {
+    set border 3
+    set ytics nomirror
+    unset y2tics
+}
+
+# Set X-axis trie labels directly at 0, 1, 2... (no dummy plot needed)
+xtic_list = system("awk '{ printf \"%s\\\"%s\\\" %d\", (NR>1 ? \", \" : \"\"), $1, NR-1 }' tries")
+eval sprintf("set xtics (%s) nomirror", xtic_list)
+
+set grid ytics lc rgb "#e0e0e0" lw 1 lt 1
+set style fill solid 0.85 border rgb "#333333"
+
+n_benches = words(benches)
+cluster_w = 0.75
+bar_w     = cluster_w / n_benches
+set boxwidth bar_w absolute
+
+data_cmd = sprintf("< ./prep_combined -v benches='%s' -v dataset='%s' -v n_items='%s'", benches, dataset, system("echo $DATASET_SIZE"))
+
+if (has_mem) {
+    plot data_cmd using 1:($5==0 ? $2 : 1/0):(int(strcol(3))) axes x1y1 with boxes lc rgb variable notitle, \
+         ""       using 1:($5==1 ? $2 : 1/0):(int(strcol(3))) axes x1y2 with boxes lc rgb variable notitle, \
+         ""       using 1:($5==0 ? $2 : 1/0):(sprintf("%.2f", $2)) axes x1y1 with labels center offset 0,0.7 font "Sans-Bold,9" tc rgb "#222222" notitle, \
+         ""       using 1:($5==1 ? $2 : 1/0):(sprintf("%.1f", $2)) axes x1y2 with labels center offset 0,0.7 font "Sans-Bold,9" tc rgb "#222222" notitle
+} else {
+    plot data_cmd using 1:2:(int(strcol(3))) axes x1y1 with boxes lc rgb variable notitle, \
+         ""       using 1:2:(sprintf("%.2f", $2)) axes x1y1 with labels center offset 0,0.7 font "Sans-Bold,9" tc rgb "#222222" notitle
+}
+

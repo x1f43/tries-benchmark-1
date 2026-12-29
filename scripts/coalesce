@@ -1,0 +1,7 @@
+FILES=$(ls ${BENCH}-try-* | wc -l)
+paste -d '\n' ${BENCH}-try-* | split -l $FILES - ${BENCH}-agg-
+for f in ${BENCH}-agg-*; do
+    sort $f -r | tail -n1
+done | rev | while read f0 f1 fx; do
+    echo $f1
+done | rev

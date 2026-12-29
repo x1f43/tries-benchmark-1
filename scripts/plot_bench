@@ -1,0 +1,47 @@
+bench   = system("echo $BENCH")
+dataset = system("echo $DATASET")
+n_items = real(system("echo $DATASET_SIZE"))
+file_size = real(system("echo $DATASET_FILESIZE"))
+
+# Dataset stats for the title
+n_millions = n_items / 1e6
+avg_bytes  = (file_size / n_items) - 1.0
+
+datafile = sprintf("%s_%s", dataset, bench)
+outfile  = sprintf("%s_%s.png", dataset, bench)
+
+set terminal pngcairo size 600,400 enhanced font "Sans,11"
+set output outfile
+
+set title sprintf("Operation: %s | Dataset: %s, %.1fM keys, %.1f bytes/key", bench, dataset, n_millions, avg_bytes) font "Sans-Bold,13"
+set yrange [0:*]
+set offsets 0.5, 0.5, 0.15, 0
+
+set border 3
+set xtics nomirror
+set ytics nomirror
+set grid ytics lc rgb "#e0e0e0" lw 1 lt 1
+unset key
+
+set boxwidth 0.55 relative
+set style fill solid 0.85 border rgb "#333333"
+
+# Switch Y-axis label and unit conversion for 'mem' (raw input in KB from ps) vs time (raw input in seconds)
+if (bench eq "mem") {
+    set ylabel "Memory (bytes/key) - Lower is Better"
+    scale_val(v) = (v * 1024.0) / n_items
+    # If you prefer total MB instead of bytes/key, swap the two lines above for:
+    # set ylabel "Memory (MB) - Lower is Better"
+    # scale_val(v) = v / 1024.0
+} else {
+    set ylabel "Latency ({/Symbol m}s/op) - Lower is Better"
+    scale_val(v) = (v * 1e6) / n_items
+}
+
+# Join 'colors', 'tries', and '${DATASET}_${BENCH}'
+data_cmd = sprintf("< awk 'NR==FNR { gsub(/\"/, \"\", $2); c[$1]=\"0x\" substr($2,2); next } { getline v < \"%s\"; print $1, v, c[$1\"_%s\"] }' colors tries", datafile, bench)
+
+# Plot vertical bars + direct value labels above each bar
+plot data_cmd using 0:(scale_val($2)):(int(strcol(3))):xtic(1) with boxes lc rgb variable, \
+     ""       using 0:(scale_val($2)):(sprintf("%.2f", scale_val($2))) with labels center offset 0,0.8 font "Sans-Bold,10" tc rgb "#222222"
+
