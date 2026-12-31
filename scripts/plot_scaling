@@ -1,0 +1,53 @@
+bench   = system("echo $BENCH")
+dataset = system("echo $DATASET")
+
+outfile = sprintf("%s_%s_scaling.png", dataset, bench)
+
+set terminal pngcairo size 800,450 enhanced font "Sans,11"
+set output outfile
+
+set title sprintf("Scaling by Bin Size | Dataset: %s | Metric: %s", dataset, bench) font "Sans-Bold,13"
+set xlabel "Bin Size (Keys per Index, Log Scale)"
+set logscale x 10
+set format x "%.0s%c"     # Formats ticks cleanly as 100, 1k, 10k, 100k, 1M
+
+# Switch Y-axis label and unit conversion:
+# $1 = KEYS (total keys across all sets), $2 = SET_SIZE, $3 = raw TIME (sec) or MEM (KB)
+if (bench eq "mem") {
+    set ylabel "Memory (bytes/key) - Lower is Better"
+    scale_val(total_keys, val) = (val * 1024.0) / total_keys
+} else {
+    set ylabel "Latency ({/Symbol m}s/op) - Lower is Better"
+    scale_val(total_keys, val) = (val * 1e6) / total_keys
+}
+
+set yrange [0:*]
+set offsets graph 0.05, graph 0.05, 0.1, 0
+
+# Clean borders and subtle X/Y grid
+set border 3
+set xtics nomirror
+set ytics nomirror
+set grid xtics ytics lc rgb "#e0e0e0" lw 1 lt 1
+
+# Legend in top-left corner
+set key top left box opaque spacing 1.2 font "Sans,10"
+
+# Load trie names and look up their hex color for this metric from 'colors'
+tries_list = system("tr '\n' ' ' < tries")
+n_tries    = words(tries_list)
+
+# Build one plot clause per trie dynamically: X = $2 (SET_SIZE), Y = scale_val($1, $3)
+plot_cmd = ""
+do for [i=1:n_tries] {
+    t = word(tries_list, i)
+    fname = sprintf("%s_%s-%s", dataset, bench, t)
+    hex = system(sprintf("awk '$1 == \"%s_%s\" { gsub(/\"/, \"\", $2); print $2 }' colors", t, bench))
+    if (hex eq "") { hex = "#333333" }
+
+    clause = sprintf("'%s' using 2:(scale_val($1, $3)) with linespoints lw 2.2 pt 7 ps 1.1 lc rgb '%s' title '%s'", fname, hex, t)
+    plot_cmd = (i == 1) ? clause : plot_cmd . ", " . clause
+}
+
+eval("plot " . plot_cmd)
+
