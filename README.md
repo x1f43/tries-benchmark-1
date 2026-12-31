@@ -102,6 +102,18 @@ Lower numbers are better across all metrics.
 
 ![pkd Benchmark Results](plots/pkd_insert_lookup_mem.png)
 
+### 2. `altnames` — The Names in the alternateNames File on GeoNames
+
+| Trie | Insert (µs/op) | Lookup (µs/op) | Memory (bytes/key) |
+| :--- | ---: | ---: | ---: |
+| **Judy-SL** | 0.6842 | 0.6908 | 45.8786 |
+| **HOT** | 0.7202 | 0.4591 | 55.2034 |
+| **QP** | 0.9764 | .9780 | 71.4705 |
+| **L2-Ref** | 0.7636 | 1.0356 | 57.8034 |
+| **L2-Adaptive** | 0.5182 | 0.5358 | 25.9868 |
+
+![enw Benchmark Results](plots/altnames_insert_lookup_mem.png)
+
 ### 2. `enw` — English Wikipedia Titles
 
 | Trie | Insert (µs/op) | Lookup (µs/op) | Memory (bytes/key) |
