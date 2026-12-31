@@ -114,7 +114,7 @@ Lower numbers are better across all metrics.
 
 ![enw Benchmark Results](plots/altnames_insert_lookup_mem.png)
 
-### 2. `enw` — English Wikipedia Titles
+### 3. `enw` — English Wikipedia Titles
 
 | Trie | Insert (µs/op) | Lookup (µs/op) | Memory (bytes/key) |
 | :--- | ---: | ---: | ---: |
@@ -126,7 +126,7 @@ Lower numbers are better across all metrics.
 
 ![enw Benchmark Results](plots/enw_insert_lookup_mem.png)
 
-### 3. `zcom255` — File Paths (Truncated to ≤ 255 Bytes)
+### 4. `zcom255` — File Paths (Truncated to ≤ 255 Bytes)
 
 | Trie | Insert (µs/op) | Lookup (µs/op) | Memory (bytes/key) |
 | :--- | ---: | ---: | ---: |
