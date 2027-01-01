@@ -52,7 +52,7 @@ For this test, I used **Tony Finch's `fn` variant**—the specific implementatio
 
 ## On Limitations
 
-Most widely available trie implementations come with a list of constraints that—pun intended—limit where you can actually deploy them. Some libraries restrict keys to 7-bit ASCII (`[0..127]`); none of those are included here. A far more common and frustrating restriction is **maximum key length**—**HOT**, for example, caps keys at **255 bytes**.
+Most widely available trie implementations come with a list of constraints that limit where you can actually deploy them. Some libraries restrict keys to 7-bit ASCII (`[0..127]`); none of those are included here. A far more common and frustrating restriction is **maximum key length**—**HOT**, for example, caps keys at **255 bytes**.
 
 More fundamentally, nearly every trie library assumes keys are C-style, human-readable strings: null-terminated and free of embedded zero (`\0`) bytes. Reserving a byte value as an end-of-key **sentinel** (the classic `$` terminator in trie literature) dramatically simplifies node layout and leaf detection. Without a dedicated sentinel byte, supporting arbitrary binary keys with embedded nulls either makes the node representation substantially more complex or introduces extra length checks that hurt traversal speed.
 
